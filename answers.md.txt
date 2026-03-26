@@ -1,0 +1,53 @@
+# API Ethics Assignment
+
+## Task 1 — Classify and Handle PII Fields
+
+| Field Name        | Type of PII      | Action          | Justification |
+|------------------|------------------|-----------------|--------------|
+| full_name        | Direct PII       | Drop            | Directly identifies a person |
+| email            | Direct PII       | Drop            | Sensitive personal identifier |
+| date_of_birth    | Indirect PII     | Mask            | Can identify a person when combined |
+| zip_code         | Indirect PII     | Mask            | Reveals location information |
+| job_title        | Indirect PII     | Keep            | Not directly identifying |
+| diagnosis_notes  | Sensitive Data   | Pseudonymize    | Contains private health information |
+
+---
+
+## Task 2 — Ethical / TOS Violations
+
+### Violation 1: Hardcoded API Key
+
+Problem:
+API key is written directly in the code. This is unsafe.
+
+Solution:
+Use environment variables.
+
+```python
+import os
+import requests
+
+API_URL = "https://healthstats-api.example.com/records"
+API_KEY = os.getenv("API_KEY")
+
+records = []
+for page in range(1, 101):
+    response = requests.get(API_URL, params={"page": page, "key": API_KEY})
+    data = response.json()
+    records.extend(data["results"])
+
+
+
+Violation 2: Storing Raw Sensitive Data
+
+def anonymize(record):
+    return {
+        "age": record["date_of_birth"],  
+        "zip_code": record["zip_code"][:3],
+        "job_title": record["job_title"],
+        "diagnosis_notes": record["diagnosis_notes"]
+    }
+
+cleaned_records = [anonymize(r) for r in records]
+
+save_to_database(cleaned_records)
